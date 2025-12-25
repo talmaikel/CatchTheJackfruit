@@ -1,0 +1,162 @@
+class Basket {
+    field int x, y; 
+    field int width, height;
+    
+
+    constructor Basket new(int Ax, int Ay, int Awidth, int Aheight) {
+        let x = Ax;
+        let y = Ay;
+        let width = Awidth;   
+        let height = Aheight;  
+        do draw();
+        return this;
+    }
+
+    method int calculateLocation() {
+        return (y * 32) + (x / 16);
+    }
+
+    /** draws the basket bitmap */
+    method void draw() {
+        var int memAddress;
+        let memAddress = 16384+calculateLocation();
+        // column 0
+        do Memory.poke(memAddress, -1);
+        do Memory.poke(memAddress +32, 0);
+        do Memory.poke(memAddress +64, -1);
+        do Memory.poke(memAddress +96, 0);
+        do Memory.poke(memAddress +128, 0);
+        do Memory.poke(memAddress +160, 3);
+        do Memory.poke(memAddress +192, 14);
+        do Memory.poke(memAddress +224, 56);
+        do Memory.poke(memAddress +256, 96);
+        do Memory.poke(memAddress +288, -64);
+        do Memory.poke(memAddress +320, 256);
+        do Memory.poke(memAddress +352, -256);
+        // column 1
+        do Memory.poke(memAddress +1, -1);
+        do Memory.poke(memAddress +33, 0);
+        do Memory.poke(memAddress +65, -1);
+        do Memory.poke(memAddress +97, 0);
+        do Memory.poke(memAddress +129, ~32767);
+        do Memory.poke(memAddress +161, 24576);
+        do Memory.poke(memAddress +193, 12288);
+        do Memory.poke(memAddress +225, -29696);
+        do Memory.poke(memAddress +257, -14848);
+        do Memory.poke(memAddress +289, -1);
+        do Memory.poke(memAddress +321, 0);
+        do Memory.poke(memAddress +353, -1);
+        // column 2
+        do Memory.poke(memAddress +2, -1);
+        do Memory.poke(memAddress +34, 0);
+        do Memory.poke(memAddress +66, -1);
+        do Memory.poke(memAddress +98, 450);
+        do Memory.poke(memAddress +130, 97);
+        do Memory.poke(memAddress +162, 56);
+        do Memory.poke(memAddress +194, 14);
+        do Memory.poke(memAddress +226, 3);
+        do Memory.poke(memAddress +258, 0);
+        do Memory.poke(memAddress +290, -1);
+        do Memory.poke(memAddress +322, 0);
+        do Memory.poke(memAddress +354, -1);
+        // column 3
+        do Memory.poke(memAddress +3, -1);
+        do Memory.poke(memAddress +35, 0);
+        do Memory.poke(memAddress +67, -1);
+        do Memory.poke(memAddress +99, 16384);
+        do Memory.poke(memAddress +131, 12288);
+        do Memory.poke(memAddress +163, 3072);
+        do Memory.poke(memAddress +195, -14848);
+        do Memory.poke(memAddress +227, 29056);
+        do Memory.poke(memAddress +259, 6336);
+        do Memory.poke(memAddress +291, -1);
+        do Memory.poke(memAddress +323, 0);
+        do Memory.poke(memAddress +355, -1);
+        // column 4
+        do Memory.poke(memAddress +4, -1);
+        do Memory.poke(memAddress +36, ~32767);
+        do Memory.poke(memAddress +68, -1);
+        do Memory.poke(memAddress +100, 12344);
+        do Memory.poke(memAddress +132, 7180);
+        do Memory.poke(memAddress +164, 1799);
+        do Memory.poke(memAddress +196, 449);
+        do Memory.poke(memAddress +228, 112);
+        do Memory.poke(memAddress +260, 28);
+        do Memory.poke(memAddress +292, 7);
+        do Memory.poke(memAddress +324, 4);
+        do Memory.poke(memAddress +356, 7);
+        // column 5
+        do Memory.poke(memAddress +5, 0);
+        do Memory.poke(memAddress +37, 0);
+        do Memory.poke(memAddress +69, 0);
+        do Memory.poke(memAddress +101, 0);
+        do Memory.poke(memAddress +133, 0);
+        do Memory.poke(memAddress +165, 0);
+        do Memory.poke(memAddress +197, 0);
+        do Memory.poke(memAddress +229, 0);
+        do Memory.poke(memAddress +261, 0);
+        do Memory.poke(memAddress +293, 0);
+        do Memory.poke(memAddress +325, 0);
+        do Memory.poke(memAddress +357, 0);
+        // column -1
+        do Memory.poke(memAddress -1, -2048);
+        do Memory.poke(memAddress +31, 2048);
+        do Memory.poke(memAddress +63, -2048);
+        do Memory.poke(memAddress +95, 28672);
+        do Memory.poke(memAddress +127, -16384);
+        do Memory.poke(memAddress +159, ~32767);
+        do Memory.poke(memAddress +191, 0);
+        do Memory.poke(memAddress +223, 0);
+        do Memory.poke(memAddress +255, 0);
+        do Memory.poke(memAddress +287, 0);
+        do Memory.poke(memAddress +319, 0);
+        do Memory.poke(memAddress +351, 0);
+        return;
+    }
+
+    
+    /** Erases the new wide basket bitmap from the screen */
+    method void erase() {
+        var int memAddress, i;
+        let memAddress = 16384 + calculateLocation();
+        let i = 0;
+        
+        
+        while (i < 384) { 
+            do Memory.poke(memAddress + i - 1, 0); 
+            do Memory.poke(memAddress + i, 0);     
+            do Memory.poke(memAddress + i + 1, 0); 
+            do Memory.poke(memAddress + i + 2, 0); 
+            do Memory.poke(memAddress + i + 3, 0); 
+            do Memory.poke(memAddress + i + 4, 0); 
+            
+            let i = i + 32;
+        }
+        return;
+    }
+
+    method void moveLeft() {
+        if (x > 16) { 
+            do erase();
+            let x = x - 15; 
+            do draw();
+        }
+        return;
+    }
+
+    method void moveRight() {
+        if ((x + width) < 595) {
+            do erase();
+            let x = x + 15;
+            do draw();
+        }
+        return;
+    }
+
+    method int getX() { return x; }
+    method int getWidth() { return width; }
+    method void dispose() {
+        do Memory.deAlloc(this);
+        return;
+    }
+}

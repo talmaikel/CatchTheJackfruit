@@ -1,0 +1,282 @@
+class Item {
+    field int x, y;        // item position
+    field int type;        // fruit type: 0 = fruit, 1 = bomb
+    field int speed;       // falling speed
+
+    constructor Item new(int Ax, int Ay, int Atype, int Aspeed) {
+        let x = Ax;
+        let y = Ay;
+        let type = Atype;
+        let speed = Aspeed;
+        do draw();
+        return this;
+    }
+
+    method int calculateLocation() {
+        return (y * 32) + (x / 16);
+    }
+
+    /** draws the object */
+    method void draw() {
+        if (type = 0) {
+            do draw_fruit(calculateLocation());
+        } else {
+            do draw_bomb(calculateLocation());
+        }
+        return;
+    }
+    
+
+    /** erase item from the screen*/
+    method void erase() {
+        do Screen.setColor(false);
+        if (type = 0) {
+            do erase_fruit(calculateLocation());
+        } else {
+            do erase_bomb(calculateLocation());
+        }
+        return;
+    }
+
+    method void moveDown() {
+        do erase();
+        let y = y + speed;
+        if (y < 240) { // lower boundary
+            do draw();
+        }
+        return;
+    }
+
+    // Getters 
+    method int getX() { 
+        return x; 
+    }
+    
+    method int getY() { 
+        return y;
+    }
+    
+    method int getType() { 
+        return type;
+    }
+
+    method int getSpeed() {
+        return speed;
+    }
+
+    method void dispose() {
+        do Memory.deAlloc(this);
+        return;
+    }
+
+    /** draws a bomb bitmap */
+    method void draw_bomb(int location) { 
+        var int memAddress;
+        let memAddress = 16384 + location;
+
+        // --- Column 0 ---
+        do Memory.poke(memAddress + 288, 6);
+        do Memory.poke(memAddress + 320, 3);
+        do Memory.poke(memAddress + 352, 15);
+        do Memory.poke(memAddress + 384, 5);
+        do Memory.poke(memAddress + 416, 8);
+        do Memory.poke(memAddress + 448, 16);
+        do Memory.poke(memAddress + 480, 32);
+        do Memory.poke(memAddress + 512, 64);
+        do Memory.poke(memAddress + 544, 128);
+        do Memory.poke(memAddress + 576, 128);
+        do Memory.poke(memAddress + 608, 2040);
+        do Memory.poke(memAddress + 640, 2056);
+        do Memory.poke(memAddress + 672, 32767);
+        do Memory.poke(memAddress + 704, ~32767);
+        do Memory.poke(memAddress + 736, 15872);
+        do Memory.poke(memAddress + 768, 16384);
+        do Memory.poke(memAddress + 800, ~32767);
+        do Memory.poke(memAddress + 928, -1489);
+        do Memory.poke(memAddress + 960, 8802);
+        do Memory.poke(memAddress + 992, 8866);
+        do Memory.poke(memAddress + 1024, 8994);
+        do Memory.poke(memAddress + 1056, 8738);
+        do Memory.poke(memAddress + 1184, 1);
+        do Memory.poke(memAddress + 1216, 30);
+        do Memory.poke(memAddress + 1248, -16384);
+        do Memory.poke(memAddress + 1280, 32767);
+
+        // --- Column 1 ---
+        do Memory.poke(memAddress + 737, 1);
+        do Memory.poke(memAddress + 769, 2);
+        do Memory.poke(memAddress + 801, 12);
+        do Memory.poke(memAddress + 833, 9);
+        do Memory.poke(memAddress + 865, 8);
+        do Memory.poke(memAddress + 897, 8);
+        do Memory.poke(memAddress + 929, 8);
+        do Memory.poke(memAddress + 961, 8);
+        do Memory.poke(memAddress + 993, 8);
+        do Memory.poke(memAddress + 1025, 8);
+        do Memory.poke(memAddress + 1057, 8);
+        do Memory.poke(memAddress + 1089, 8);
+        do Memory.poke(memAddress + 1121, 8);
+        do Memory.poke(memAddress + 1153, 4);
+        do Memory.poke(memAddress + 1185, 2);
+        do Memory.poke(memAddress + 1217, 1);
+
+        // --- Column -1 ---
+        do Memory.poke(memAddress + 287, ~32767);
+        do Memory.poke(memAddress + 351, ~32767);
+        do Memory.poke(memAddress + 703, ~32767);
+        do Memory.poke(memAddress + 735, 16384);
+        do Memory.poke(memAddress + 767, 8192);
+        do Memory.poke(memAddress + 799, 4096);
+        do Memory.poke(memAddress + 831, 2048);
+        do Memory.poke(memAddress + 863, 2048);
+        do Memory.poke(memAddress + 895, 2048);
+        do Memory.poke(memAddress + 927, -30720);
+        do Memory.poke(memAddress + 959, 2048);
+        do Memory.poke(memAddress + 991, 2048);
+        do Memory.poke(memAddress + 1023, 2048);
+        do Memory.poke(memAddress + 1055, 2048);
+        do Memory.poke(memAddress + 1087, 2048);
+        do Memory.poke(memAddress + 1119, 18432);
+        do Memory.poke(memAddress + 1151, -28672);
+        do Memory.poke(memAddress + 1183, 8192);
+        do Memory.poke(memAddress + 1215, 16384);
+        do Memory.poke(memAddress + 1247, ~32767);
+        return;
+    }
+
+    /** erase a bomb bitmap*/
+    method void erase_bomb(int location) {
+        var int memAddress, i;
+        let memAddress = 16384 + location;
+        let i = 256; 
+        
+        while (i < 1312) { 
+            do Memory.poke(memAddress + i - 1, 0); 
+            do Memory.poke(memAddress + i, 0); 
+            do Memory.poke(memAddress + i + 1, 0); 
+            let i = i + 32; 
+        }
+        return;
+    }
+
+
+    /** draws the fruit bitmap */
+    method void draw_fruit(int location) {
+        var int memAddress;
+        let memAddress = 16384 + location;
+
+        // --- Column 0 ---
+        do Memory.poke(memAddress, 0);
+        do Memory.poke(memAddress + 32, 24576);
+        do Memory.poke(memAddress + 64, -16896);
+        do Memory.poke(memAddress + 96, 8704);
+        do Memory.poke(memAddress + 128, -15872);
+        do Memory.poke(memAddress + 160, -31752);
+        do Memory.poke(memAddress + 192, 1032);
+        do Memory.poke(memAddress + 224, 2072);
+        do Memory.poke(memAddress + 256, 4192);
+        do Memory.poke(memAddress + 288, 8320);
+        do Memory.poke(memAddress + 320, 16640);
+        do Memory.poke(memAddress + 352, -30736);
+        do Memory.poke(memAddress + 384, 6176);
+        do Memory.poke(memAddress + 416, 4288);
+        do Memory.poke(memAddress + 448, 8448);
+        do Memory.poke(memAddress + 480, 16896);
+        do Memory.poke(memAddress + 512, -31744);
+        do Memory.poke(memAddress + 544, 2048);
+        do Memory.poke(memAddress + 576, -1024);
+        do Memory.poke(memAddress + 608, -32256);
+        do Memory.poke(memAddress + 640, 256);
+        do Memory.poke(memAddress + 672, -32128);
+        do Memory.poke(memAddress + 704, 17472);
+        do Memory.poke(memAddress + 736, 10272);
+        do Memory.poke(memAddress + 768, 4128);
+        do Memory.poke(memAddress + 800, 10272);
+        do Memory.poke(memAddress + 832, 17504);
+        do Memory.poke(memAddress + 864, -32096);
+        do Memory.poke(memAddress + 896, 16672);
+        do Memory.poke(memAddress + 928, 8864);
+        do Memory.poke(memAddress + 960, 5216);
+        do Memory.poke(memAddress + 992, 2080);
+        do Memory.poke(memAddress + 1024, 5152);
+        do Memory.poke(memAddress + 1056, -24032);
+        do Memory.poke(memAddress + 1088, 16736);
+        do Memory.poke(memAddress + 1120, -24416);
+        do Memory.poke(memAddress + 1152, 4448);
+        do Memory.poke(memAddress + 1184, 2592);
+        do Memory.poke(memAddress + 1216, 1056);
+        do Memory.poke(memAddress + 1248, -30144);
+        do Memory.poke(memAddress + 1280, 20864);
+        do Memory.poke(memAddress + 1312, 8448);
+        do Memory.poke(memAddress + 1344, 20992);
+        do Memory.poke(memAddress + 1376, -1024); 
+
+        // --- Column 1 ---
+        do Memory.poke(memAddress + 1, 0);
+        do Memory.poke(memAddress + 33, 48);
+        do Memory.poke(memAddress + 65, 1005);
+        do Memory.poke(memAddress + 97, 551);
+        do Memory.poke(memAddress + 129, 528);
+        do Memory.poke(memAddress + 161, 16141);
+        do Memory.poke(memAddress + 193, 8327);
+        do Memory.poke(memAddress + 225, 12354);
+        do Memory.poke(memAddress + 257, 3106);
+        do Memory.poke(memAddress + 289, 530);
+        do Memory.poke(memAddress + 321, 266);
+        do Memory.poke(memAddress + 353, 16263);
+        do Memory.poke(memAddress + 385, 4166);
+        do Memory.poke(memAddress + 417, 3110);
+        do Memory.poke(memAddress + 449, 534);
+        do Memory.poke(memAddress + 481, 266);
+        do Memory.poke(memAddress + 513, 134);
+        do Memory.poke(memAddress + 545, 67);
+        do Memory.poke(memAddress + 577, 255);
+        do Memory.poke(memAddress + 609, 384);
+        do Memory.poke(memAddress + 641, 577);
+        do Memory.poke(memAddress + 673, 1058);
+        do Memory.poke(memAddress + 705, 3092);
+        do Memory.poke(memAddress + 737, 4616);
+        do Memory.poke(memAddress + 769, 4372);
+        do Memory.poke(memAddress + 801, 4258);
+        do Memory.poke(memAddress + 833, 4161);
+        do Memory.poke(memAddress + 865, 6304);
+        do Memory.poke(memAddress + 897, 5393);
+        do Memory.poke(memAddress + 929, 4618);
+        do Memory.poke(memAddress + 961, 5380);
+        do Memory.poke(memAddress + 993, 6282);
+        do Memory.poke(memAddress + 1025, 4177);
+        do Memory.poke(memAddress + 1057, 6176);
+        do Memory.poke(memAddress + 1089, 5200);
+        do Memory.poke(memAddress + 1121, 4744);
+        do Memory.poke(memAddress + 1153, 4357);
+        do Memory.poke(memAddress + 1185, 4738);
+        do Memory.poke(memAddress + 1217, 5189);
+        do Memory.poke(memAddress + 1249, 2088);
+        do Memory.poke(memAddress + 1281, 1040);
+        do Memory.poke(memAddress + 1313, 552);
+        do Memory.poke(memAddress + 1345, 324);
+        do Memory.poke(memAddress + 1377, 255); 
+
+        return;
+    }
+
+    
+    /** Erases the fruit bitmap from the screen */
+    method void erase_fruit(int location) {
+        var int memAddress, i;
+        let memAddress = 16384 + location;
+        let i = 0;
+        
+        
+        while (i < 1408) { 
+            do Memory.poke(memAddress + i, 0);     // ניקוי עמודה 0
+            do Memory.poke(memAddress + i + 1, 0); // ניקוי עמודה 1
+            
+            let i = i + 32;
+        }
+        return;
+    }
+
+
+
+}

@@ -1,0 +1,142 @@
+class FruitGame {
+    field Basket basket;    // the player's basket
+    field int score;        // the player's score
+    field boolean exit;     // game exit flag
+    field int direction;    // basket movement direction: 0=none,1=left,2=right
+    field int lives; 
+
+    constructor FruitGame new() {
+        do Screen.clearScreen();
+        let basket = Basket.new(208, 240, 85, 12); // starting position and size
+        let score = 0;
+        let exit = false;
+        let lives = 3;
+        return this;
+    }
+
+    /** the game's main loop*/
+    method void run() {
+    var char key;
+    var Item item;
+    var int random;
+    var int speed;
+    var int basketLeft, basketRight;
+    var int itemLeft, itemRight;
+
+    let speed = 4;
+
+    // initial score display
+    do updateScore();
+    
+    // initial first item as fruit
+    let item = Item.new(100, 10, 0, 2); 
+    let random = 1;
+
+    while (~exit) {
+        // do updateScore();
+        let key = Keyboard.keyPressed();
+        if (key = 130) { 
+            do basket.moveLeft();
+            let random = random + 2;
+        }
+        if (key = 132) { 
+            do basket.moveRight();
+            let random = random + 9;
+        }
+        let random = random + 3;
+            if (random > 486) {
+                let random = 1; 
+            }
+
+        // move the item down
+        do item.moveDown();
+        
+        // colision detection
+        if ((item.getY() + 48) > 239) { // checks if the item reached the basket line
+            
+            // checks if the item is within the basket's range 
+            let basketLeft = basket.getX() - 10 ;
+            let basketRight = basketLeft + 10 + basket.getWidth();
+
+            // boundaries of the item
+            if (item.getType() = 0) { // Fruit
+                let itemLeft = (item.getX() / 16) * 16;
+            } else { // Bomb
+                let itemLeft = ((item.getX() / 16) - 1) * 16;
+            }
+            let itemRight = itemLeft + 48;
+
+            
+            
+            // check for catch
+
+            if (item.getType() = 0) {// it was a fruit!
+                if ((itemLeft > basketLeft) & (itemRight < basketRight)) {
+                    let score = score + 1;
+                    do updateScore(); // print the new score
+                    let speed = speed + (score / 3); // increase speed as score increases
+                        if (speed > 7) {
+                            let speed = 7;
+                        }
+                } 
+                else {// missed the fruit
+                    let lives = lives - 1;
+                    do updateScore(); // print the new lives
+                    if (lives = 0) {
+                        let exit = true; // game over
+                    }
+                }
+            } 
+            else{ // it was a bomb!
+                if (~(itemLeft > basketRight) & ~(itemRight < basketLeft)) { // oops, it was a bomb!
+                    let exit = true;
+                }
+            }
+
+            
+            // setup next item
+            do item.erase();
+            do item.dispose();
+            let item = Item.new(random - (486 * (random / 486)),30 ,1 - (random - (3 * (random / 3))) , speed); 
+            // formula: a % b ==  a - (b * (a / b))
+        }
+
+        do Sys.wait(10);
+        }
+
+        // game over screen
+        do Screen.clearScreen();
+        do Output.moveCursor(10, 15);
+        do Output.printString("Game Over! Your score: ");
+        do Output.printInt(score);
+
+        return;
+    }
+
+    /** basket moving logic */
+    method void moveBasket() {
+        if (direction = 1) { do basket.moveLeft(); }
+        if (direction = 2) { do basket.moveRight(); }
+        return;
+    }
+
+    method void dispose() {
+        do basket.dispose();
+        do Memory.deAlloc(this);
+        return;
+    }
+    /** updates the score display */
+    method void updateScore() {
+        do Output.moveCursor(0, 0);
+        do Output.printString("Lives: ");
+        do Output.printInt(lives);
+        do Output.moveCursor(0, 15);
+        do Output.printString("Score: ");
+        do Output.printInt(score);
+        return;
+    }
+    /** returns the current score */
+    method int getScore() {
+        return score;
+    }
+}

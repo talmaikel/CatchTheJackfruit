@@ -1,0 +1,182 @@
+/** the main function of the game */
+class Main {
+    function void main() {
+        var FruitGame game;
+        var int highScore;
+        var String topName;
+        var int key;
+        var boolean quit;
+        var int currentScore;
+        var String tempStr;
+       
+        var Array names;
+        var Array scores;
+        var int tableSize;
+        var int i, j; 
+        var boolean found;
+        
+        // initialize score table
+        let tableSize = 3; 
+        let names = Array.new(tableSize);
+        let scores = Array.new(tableSize);
+
+        let i = 0;
+        while (i < tableSize) {
+            let names[i] = "---"; 
+            let scores[i] = 0;
+            let i = i + 1;
+        }
+
+        let highScore = 0;
+        let topName = "None";
+        let quit = false;
+
+        // opening screen
+        do Screen.clearScreen();
+        do Output.moveCursor(4, 13);
+        do Output.printString("~~~welcome to catch the JackFruits!~~~");
+        do Output.moveCursor(10, 14);
+        do Output.printString("Use the arrow keys to move the basket.");
+        do Output.moveCursor(12, 15);
+        do Output.printString("Catch the fruits, avoid the bombs!");
+        do Output.moveCursor(14, 12);
+        do Output.printString("Don't miss more than 3 fruits... Good luck!");
+        do Output.moveCursor(21, 17);
+        do Output.printString("Press any key to start...");
+        
+        let key = 0;
+        while (key = 0) {
+            let key = Keyboard.keyPressed();
+        }
+
+        while (~quit) {
+            do Screen.clearScreen();
+            
+            let game = FruitGame.new();
+            do game.run();
+            
+            let currentScore = game.getScore();
+
+            // score table logic
+            let i = 0;
+            let found = false;
+            while ((i < tableSize) & (~found)) {
+                if (currentScore > scores[i]) {
+                    // remove the lowest score if table is full
+                    let tempStr = names[tableSize - 1];
+                    do tempStr.dispose();
+                    
+                    // shift down the lower scores and names
+                    let j = tableSize - 1;
+                    while (j > i) {
+                        let scores[j] = scores[j-1];
+                        let names[j] = names[j-1];
+                        let j = j - 1;
+                    }
+
+                    // insert new high score
+                    do Screen.clearScreen();
+                    do Output.moveCursor(10, 10);
+                    do Output.printString("New Rank #");
+                    do Output.printInt(i + 1);
+                    do Output.printString("!");
+                    let names[i] = Main.getName();
+                    let scores[i] = currentScore;
+                    let found = true;
+                    
+                    // high score update
+                    if (i = 0) {
+                        let highScore = currentScore;
+                        let topName = names[i];
+                    }
+                }
+                let i = i + 1;
+            }
+
+            // end game screen
+            do Screen.clearScreen();
+            do Output.moveCursor(5, 15);
+            do Output.printString("Game Over!");
+            do Output.moveCursor(7, 15);
+            do Output.printString("Your Score: ");
+            do Output.printInt(currentScore);
+            
+            // table display
+            do Output.moveCursor(10, 15);
+            do Output.printString("--- TOP 3 PLAYERS ---");
+            let i = 0;
+            while (i < tableSize) {
+                do Output.moveCursor(12 + i, 15);
+                do Output.printInt(i + 1);
+                do Output.printString(". ");
+                do Output.printString(names[i]);
+                do Output.printString(": ");
+                do Output.printInt(scores[i]);
+                let i = i + 1;
+            }
+            
+            do Output.moveCursor(19, 10);
+            do Output.printString("Press 'R' to Play Again or 'Q' to Quit");
+
+            let key = 0;
+            while (~(key = 81) & ~(key = 113) & ~(key = 82) & ~(key = 114)) {
+                let key = Keyboard.keyPressed();
+            }   
+
+            if (key = 81 | key = 113) {
+                 let quit = true; }
+            do game.dispose();
+        }
+        if (quit) {
+            do Screen.clearScreen();
+            do Output.moveCursor(10, 16);
+            do Output.printString("Thank you for playing with us!");
+            do Output.moveCursor(12, 23);
+            do Output.printString("Developed by:");
+            do Output.moveCursor(14, 21);
+            do Output.printString("Chen, Boaz & Tal");
+            
+            do Sys.wait(2000); 
+        }
+        return;
+    }
+
+    function String getName() {
+        var String name;
+        var char c;
+        let name = String.new(10); 
+        let c = 0;
+        
+        do Output.moveCursor(12, 10);
+        do Output.printString("Enter Name: ");
+        
+        while (~(c = 128)) { // while Enter is not pressed
+            let c = Keyboard.readChar();
+            
+            if (c = 129) { // if Backspace is pressed
+                if (name.length() > 0) {
+                    do name.eraseLastChar(); 
+                    
+                    // visual backspace for the user
+                    do Output.backSpace(); 
+                    do Output.backSpace(); 
+                    do Output.printChar(32); 
+                    do Output.backSpace(); 
+                } else {
+                    // if no chars to erase, just move back
+                    do Output.backSpace();
+                }
+            } else {
+                if (~(c = 128)) { // if not Enter
+                    if (name.length() < 10) {
+                        do name.appendChar(c); 
+                    } else {
+                        // name full, ignore extra chars
+                        do Output.backSpace();
+                    }
+                }
+            }
+        }
+        return name;
+    }
+}
